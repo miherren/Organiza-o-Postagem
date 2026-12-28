@@ -36,12 +36,53 @@ button{background:transparent;border-color:transparent;color:var(--mute)}button[
 :root,:root[data-theme="dark"],:root:not([data-theme="light"]){--bg:#f3f2ee;--card:#fbfaf7;--ink:#2e2d2a;--mute:#6f6c65;--line:#dedcd5;--accent:#4a4842;--on:#fbfaf7;color-scheme:light}
 button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}h1,.card .row button{color:var(--accent)}
 :root[data-modo="escuro"]{--bg:#1c1c1a;--card:#282825;--ink:#eceae4;--mute:#a9a69e;--line:#3d3c37;--accent:#d8d5cc;--on:#1c1c1a;color-scheme:dark}
-</style>
-<h1>Quadro de postagens</h1>
-<div class="row" id="tabs"></div>
-<div class="row"><button id="prev">Semana anterior</button><b id="week"></b><button id="next">Próxima semana</button></div>
-<div id="note">Carregando…</div>
-<main id="main"></main>
+
+[hidden]{display:none!important}
+body{min-height:100vh}
+.login-screen{min-height:calc(100vh - 32px);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;padding:40px 18px 76px;overflow:hidden}
+.login-screen:before,.login-screen:after{content:"";position:absolute;border-radius:50%;pointer-events:none;z-index:0}
+.login-screen:before{width:440px;height:440px;background:radial-gradient(circle,rgba(178,160,126,.16),rgba(178,160,126,0) 70%);top:-190px;right:-170px}
+.login-screen:after{width:520px;height:520px;background:radial-gradient(circle,rgba(178,160,126,.13),rgba(178,160,126,0) 70%);bottom:-280px;left:-220px}
+.login-panel{position:relative;z-index:1;width:min(100%,490px);padding:54px 52px 42px;background:var(--card);border:1px solid var(--line);border-radius:24px;text-align:center;box-shadow:0 24px 70px rgba(43,39,29,.09)}
+.login-mark{width:76px;height:76px;margin:0 auto 27px;border-radius:23px;background:#eeece5;color:#5c594f;display:grid;place-items:center}
+.login-mark svg{width:43px;height:43px}
+.login-eyebrow{font-size:.7rem;letter-spacing:.19em;font-weight:800;color:var(--mute);margin:0 0 12px}
+.login-panel h1{font-size:clamp(1.8rem,5vw,2.35rem);font-weight:800;letter-spacing:-.045em;line-height:1.12;margin:0;color:var(--ink)}
+.login-description{max-width:330px;margin:17px auto 32px;color:var(--mute);font-size:1rem;line-height:1.65}
+.google-login{width:100%;min-height:58px;display:flex;align-items:center;justify-content:center;gap:13px;background:#fff;border:1px solid #dedede;border-radius:12px;color:#333;font-weight:700;font-size:1rem;box-shadow:0 3px 10px rgba(0,0,0,.035);transition:transform .18s,box-shadow .18s,border-color .18s}
+.google-login:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(0,0,0,.09);border-color:#c9c9c9}
+.google-login:focus-visible{outline:3px solid rgba(100,120,160,.35);outline-offset:3px}
+.google-login svg{width:21px;height:21px;flex:none}
+.login-error{min-height:20px;margin:13px 0 0;color:#b33b36;font-size:.86rem}
+.login-footnote{margin:22px 0 0;color:var(--mute);font-size:.78rem}
+.login-bottom{position:absolute;z-index:1;bottom:18px;color:var(--mute);font-size:.65rem;letter-spacing:.16em;font-weight:700;text-align:center}
+.login-bottom span{padding:0 8px;color:#b0a68f}
+@media(max-width:520px){.login-screen{padding:20px 8px 66px}.login-panel{padding:42px 25px 32px;border-radius:20px}.login-mark{width:66px;height:66px;margin-bottom:23px}.login-description{font-size:.94rem;margin-bottom:27px}}
+\n</style>
+<div id="loginScreen" class="login-screen">
+  <section class="login-panel" aria-labelledby="loginTitle">
+    <div class="login-mark" aria-hidden="true">
+      <svg viewBox="0 0 48 48" role="img"><rect x="7" y="11" width="34" height="30" rx="7" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M15 7v8M33 7v8M8 20h32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="m18 29 4 4 9-9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <p class="login-eyebrow">ÁREA DA EQUIPE</p>
+    <h1 id="loginTitle">Quadro de postagens</h1>
+    <p class="login-description">Organize a semana, acompanhe cada etapa e mantenha tudo em um só lugar.</p>
+    <button id="googleLogin" class="google-login" type="button">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.9c-.58 2.96-2.26 5.48-4.73 7.18l7.27 5.64c4.24-3.91 6.54-9.67 6.54-17.29Z"/><path fill="#FBBC05" d="M10.54 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.2A23.9 23.9 0 0 0 0 24c0 3.88.93 7.56 2.56 10.78l7.98-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.27-5.64c-2.02 1.35-4.61 2.15-8.64 2.15-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.2C6.51 42.62 14.62 48 24 48Z"/></svg>
+      <span>Entrar com Google</span>
+    </button>
+    <p id="loginError" class="login-error" role="alert"></p>
+    <p class="login-footnote">Acesso exclusivo para os funcionários autorizados.</p>
+  </section>
+  <div class="login-bottom">QUADRO DE POSTAGENS <span>•</span> ORGANIZAÇÃO DA EQUIPE</div>
+</div>
+<div id="appShell" hidden>
+  <h1>Quadro de postagens</h1>
+  <div class="row" id="tabs"></div>
+  <div class="row"><button id="prev">Semana anterior</button><b id="week"></b><button id="next">Próxima semana</button></div>
+  <div id="note">Carregando…</div>
+  <main id="main"></main>
+</div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -108,14 +149,47 @@ function loadWeek(){const w=iso(mon);unsub?.();marks={};
  ready=false;render();unsub=db.doc("weeks/"+w).onSnapshot(s=>{marks=s.exists?{...s.data()}:{};ready=true;$("#note").textContent="";render()},()=>{$("#note").textContent="Não consegui carregar. Recarregue a página."})}
 $("#prev").onclick=()=>{mon.setDate(mon.getDate()-7);loadWeek()};$("#next").onclick=()=>{mon.setDate(mon.getDate()+7);loadWeek()};
 document.documentElement.dataset.modo=ls.get("modo")||"claro";
-(async()=>{render();if(firebaseConfig.apiKey){firebase.initializeApp(firebaseConfig);const auth=firebase.auth();
-  await new Promise(ok=>auth.onAuthStateChanged(u=>{if(u){$("#main").replaceChildren();ok();return}
-   $("#note").textContent="Entre com o seu e-mail da equipe.";
-   $("#main").replaceChildren(btn("Entrar com Google",()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(()=>{$("#note").textContent="Não foi possível entrar. Tente de novo."})))}));
-  db=firebase.firestore()}
- if(db)db.doc("config/clients").onSnapshot(s=>{if(s.exists){clients=JSON.parse(JSON.stringify(s.data().list));render()}},()=>{});
- else{clients=ls.get("clients")||DEF;$("#note").textContent="Salvo só neste aparelho."}
- loadWeek()})();
+render();
+if(firebaseConfig.apiKey){
+  firebase.initializeApp(firebaseConfig);
+  const auth=firebase.auth();
+  const loginButton=$("#googleLogin");
+  loginButton.onclick=async()=>{
+    $("#loginError").textContent="";
+    loginButton.disabled=true;
+    loginButton.querySelector("span").textContent="Conectando…";
+    try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}
+    catch(error){
+      console.error("Erro no login:",error);
+      $("#loginError").textContent=error.code==="auth/unauthorized-domain"
+        ?"Este domínio ainda não está autorizado no Firebase."
+        :"Não foi possível entrar. Confira sua conta e tente novamente.";
+      loginButton.disabled=false;
+      loginButton.querySelector("span").textContent="Entrar com Google";
+    }
+  };
+  let initialized=false;
+  auth.onAuthStateChanged(user=>{
+    if(!user){
+      $("#appShell").hidden=true;
+      $("#loginScreen").hidden=false;
+      return;
+    }
+    $("#loginScreen").hidden=true;
+    $("#appShell").hidden=false;
+    if(initialized)return;
+    initialized=true;
+    db=firebase.firestore();
+    db.doc("config/clients").onSnapshot(s=>{if(s.exists){clients=JSON.parse(JSON.stringify(s.data().list));render()}},()=>{});
+    loadWeek();
+  });
+}else{
+  $("#loginScreen").hidden=true;
+  $("#appShell").hidden=false;
+  clients=ls.get("clients")||DEF;
+  $("#note").textContent="Salvo só neste aparelho.";
+  loadWeek();
+}
 </script>
 
 </html>
