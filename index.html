@@ -47,7 +47,15 @@ button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 // COLE AQUI os dados do seu Firebase (troque as chaves vazias)
-const firebaseConfig = {};
+const firebaseConfig = {
+  apiKey: "AIzaSyDQd02w8LUETMaTOXLV5GpSdwp8BynYadA",
+  authDomain: "organizacao-planilha.firebaseapp.com",
+  projectId: "organizacao-planilha",
+  storageBucket: "organizacao-planilha.firebasestorage.app",
+  messagingSenderId: "307566257404",
+  appId: "1:307566257404:web:630682618f089d67052379",
+  measurementId: "G-1WSNR9GSXR"
+};
 </script>
 <script>
 const $=s=>document.querySelector(s),DN=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"],ST=["A enviar","Editado","Enviado pro cliente","Aprovado","Postado"],ORDEM=[0,.5,1,2,3],NEXT=["Marcar editado","Marcar enviado","Marcar aprovado","Marcar postado"];
