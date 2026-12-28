@@ -68,6 +68,15 @@ body{min-height:100vh}
 .refs-check input{width:19px;height:19px;accent-color:var(--accent);cursor:pointer}
 .refs-check input:checked+span{color:var(--ink);font-weight:700}
 .refs-progress{font-size:.8rem;color:var(--mute);margin:0 0 12px}
+\n
+#tabs .refs-tab{background:#6555c7;color:#fff;border:1px solid #6555c7;border-radius:999px;padding:10px 18px;font-weight:800;letter-spacing:.035em;box-shadow:0 5px 14px rgba(101,85,199,.22)}
+#tabs .refs-tab:hover{background:#5142ad;border-color:#5142ad;color:#fff}
+#tabs .refs-tab[aria-pressed="true"]{background:#40328f;border-color:#40328f;color:#fff;box-shadow:0 0 0 3px rgba(101,85,199,.16)}
+.refs-list{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.refs-client{box-shadow:0 3px 12px rgba(40,35,20,.035)}
+.refs-day{min-height:48px}
+.refs-check{font-weight:700;color:var(--ink)}
+.refs-check input{width:21px;height:21px}
 \n</style>
 <div id="loginScreen" class="login-screen">
   <section class="login-panel" aria-labelledby="loginTitle">
@@ -144,29 +153,29 @@ function card(it){const e=el("div","card"+(it.k=="t"?" t":"")),top=el("div","top
   document.body.append(g);move(ev);addEventListener("pointermove",move);addEventListener("pointerup",end);addEventListener("pointercancel",end)};
  return e}
 function render(){$("#week").textContent=fmt(date(1))+" a "+fmt(date(6));
- $("#tabs").replaceChildren(...["Quadro","Enviados","Postados","Clientes","REFERÊNCIAS"].map(t=>btn(t,()=>{tab=t;render()},tab==t)));
+ $("#tabs").replaceChildren(...["Quadro","Enviados","Postados","Clientes","REFERÊNCIAS"].map(t=>{const b=btn(t,()=>{tab=t;render()},tab==t);if(t==="REFERÊNCIAS")b.classList.add("refs-tab");return b;}));
  const escuro=document.documentElement.dataset.modo=="escuro";$("#tabs").append(btn(escuro?"Modo claro":"Modo escuro",()=>{const v=escuro?"claro":"escuro";document.documentElement.dataset.modo=v;ls.set("modo",v);render()}));
  const m=$("#main");m.replaceChildren();if(!ready)return;const all=items();
  if(tab=="Quadro"){const days=el("div","row");for(const d of[1,2,3,4,5,6,0]){const left=all.filter(i=>d==5?i.d==6&&i.s<1:(!d||i.d==d)&&i.s<3).length;days.append(btn((d?DN[d]+" "+fmt(date(d)):"Semana toda")+(left?" ("+left+")":""),()=>{day=d;render()},day==d))}
   const b=el("div","board");ST.forEach((name,n)=>{const s=ORDEM[n];const col=el("section","col"),list=all.filter(i=>(!day||i.d==(day==5?6:day))&&i.s==s);col.dataset.s=s;col.style.setProperty("--k",["var(--c0)","#8b5fbf","var(--c1)","var(--c2)","var(--c3)"][n]);col.append(el("h2",null,name+" ("+list.length+")"),...list.map(card));b.append(col)});m.append(days);if(day==5)m.append(el("p",null,"Sexta: envie para aprovação os posts de sábado, "+fmt(date(6))+"."));m.append(b)}
- else if(tab!="Clientes"){const s=tab=="Enviados"?1:3,list=all.filter(i=>i.s==s),b=el("div","board");b.append(...list.map(card));
+ else if(tab=="Enviados"||tab=="Postados"){const s=tab=="Enviados"?1:3,list=all.filter(i=>i.s==s),b=el("div","board");b.append(...list.map(card));
   m.append(el("h2",null,s==1?list.length+" aguardando aprovação nesta semana":list.length+" postados de "+all.length+" nesta semana"),b)}
  else if(tab=="Clientes"){for(const c of clients){const box=el("div","cli"),name=el("input");name.value=c.n;name.setAttribute("aria-label","Nome do cliente");name.onchange=()=>{c.n=name.value.trim()||c.n;saveC()};box.append(name);
    for(const[f,label]of[["p","Reels normal"],["t","Reels teste"]]){const r=el("div","row");r.append(el("span",null,label));for(const d of[1,2,3,4,6])r.append(btn(DN[d],()=>{c[f]=c[f].includes(d)?c[f].filter(x=>x!=d):[...c[f],d].sort();saveC()},c[f].includes(d)));box.append(r)}
    let sure=false;const del=btn("Remover cliente",()=>{if(!sure){sure=true;del.textContent="Toque de novo para remover";return}clients=clients.filter(x=>x!==c);saveC()});box.append(del);m.append(box)}
   m.append(btn("Adicionar cliente",()=>{clients=[...clients,mk("Novo cliente",[],[],"n"+Date.now())];saveC()}))}
  else if(tab=="REFERÊNCIAS"){
-  const intro=el("p","refs-intro","Marque quando as referências forem enviadas para cada cliente. O controle é separado para segunda e terça-feira e reinicia a cada semana.");
-  const keys=clients.flatMap(c=>[1,2].map(d=>"ref_"+c.id+"_"+d));
+  const intro=el("p","refs-intro","Marque quando as referências forem enviadas para cada cliente. O controle é separado para terça e quinta-feira e reinicia a cada semana.");
+  const keys=clients.flatMap(c=>[2,4].map(d=>"ref_"+c.id+"_"+d));
   const sent=keys.filter(k=>marks[k]===true).length;
   const progress=el("p","refs-progress",sent+" de "+keys.length+" envios marcados nesta semana");
   const list=el("div","refs-list");
   for(const c of clients){
    const box=el("section","refs-client");
    box.append(el("div","refs-client-name",c.n));
-   for(const d of [1,2]){
+   for(const d of [2,4]){
     const line=el("div","refs-day");
-    line.append(el("span",null,d===1?"Segunda-feira":"Terça-feira"));
+    line.append(el("span",null,d===2?"Terça-feira":"Quinta-feira"));
     const label=el("label","refs-check");
     const check=el("input");check.type="checkbox";check.checked=marks["ref_"+c.id+"_"+d]===true;
     check.onchange=()=>setRef("ref_"+c.id+"_"+d,check.checked);
