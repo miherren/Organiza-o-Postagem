@@ -42,6 +42,13 @@ button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:
 <div class="row"><button id="prev">Semana anterior</button><b id="week"></b><button id="next">Próxima semana</button></div>
 <div id="note">Carregando…</div>
 <main id="main"></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// COLE AQUI os dados do seu Firebase (troque as chaves vazias)
+const firebaseConfig = {};
+</script>
 <script>
 const $=s=>document.querySelector(s),DN=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"],ST=["A enviar","Editado","Enviado pro cliente","Aprovado","Postado"],ORDEM=[0,.5,1,2,3],NEXT=["Marcar editado","Marcar enviado","Marcar aprovado","Marcar postado"];
 const mk=(n,p,t,i)=>({id:i,n,p,t});
@@ -62,7 +69,7 @@ function items(){const out=[];for(const d of[1,2,3,4,6])for(const c of clients)f
 let queue=Promise.resolve();
 function write(fn){queue=queue.then(fn).catch(()=>{$("#note").textContent="Não consegui salvar. Recarregue a página e confira a última alteração."})}
 function setS(key,s){if(!ready)return;marks[key]=s;const w=iso(mon);
- if(db)write(async()=>{const r=db.doc("weeks/"+w),x=await r.get();x.exists?await r.update({[key]:s}):await r.set({[key]:s})});else ls.set("w"+w,marks);render()}
+ if(db)write(async()=>{const r=db.doc("weeks/"+w);await r.set({[key]:s},{merge:true})});else ls.set("w"+w,marks);render()}
 function saveC(){if(db){const list=clients;write(()=>db.doc("config/clients").set({list}))}else ls.set("clients",clients);render()}
 function card(it){const e=el("div","card"+(it.k=="t"?" t":"")),top=el("div","top"),info=el("div"),grip=el("span","grip","⠿");
  info.append(el("b",null,it.c.n));const sm=el("small");sm.append(el("b","k",it.k=="t"?"Teste":"Normal"),tab=="Quadro"&&day?"":" · "+DN[it.d]+" "+fmt(date(it.d)));
@@ -93,7 +100,11 @@ function loadWeek(){const w=iso(mon);unsub?.();marks={};
  ready=false;render();unsub=db.doc("weeks/"+w).onSnapshot(s=>{marks=s.exists?{...s.data()}:{};ready=true;$("#note").textContent="";render()},()=>{$("#note").textContent="Não consegui carregar. Recarregue a página."})}
 $("#prev").onclick=()=>{mon.setDate(mon.getDate()-7);loadWeek()};$("#next").onclick=()=>{mon.setDate(mon.getDate()+7);loadWeek()};
 document.documentElement.dataset.modo=ls.get("modo")||"claro";
-(async()=>{render();db=window.claude?await claude.use("db"):null;
+(async()=>{render();if(firebaseConfig.apiKey){firebase.initializeApp(firebaseConfig);const auth=firebase.auth();
+  await new Promise(ok=>auth.onAuthStateChanged(u=>{if(u){$("#main").replaceChildren();ok();return}
+   $("#note").textContent="Entre com o seu e-mail da equipe.";
+   $("#main").replaceChildren(btn("Entrar com Google",()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(()=>{$("#note").textContent="Não foi possível entrar. Tente de novo."})))}));
+  db=firebase.firestore()}
  if(db)db.doc("config/clients").onSnapshot(s=>{if(s.exists){clients=JSON.parse(JSON.stringify(s.data().list));render()}},()=>{});
  else{clients=ls.get("clients")||DEF;$("#note").textContent="Salvo só neste aparelho."}
  loadWeek()})();
