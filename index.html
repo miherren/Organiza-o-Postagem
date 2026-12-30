@@ -101,6 +101,11 @@ body{min-height:100vh}
  #appShell>.row:has(#prev) button{padding:6px 8px;font-size:.82rem}
  #week{font-size:.88rem}
 }
+\n
+#tabs .tests-tab{background:#168b83;color:#fff;border:1px solid #168b83;border-radius:999px;padding:9px 18px;font-weight:800;letter-spacing:.025em;box-shadow:0 5px 14px rgba(22,139,131,.22)}
+#tabs .tests-tab:hover{background:#10736d;border-color:#10736d;color:#fff}
+#tabs .tests-tab[aria-pressed="true"]{background:#0d625d;border-color:#0d625d;color:#fff;box-shadow:0 0 0 3px rgba(22,139,131,.17)}
+.refs-empty{font-size:.82rem;color:var(--mute);margin:4px 0 8px}
 \n</style>
 <div id="loginScreen" class="login-screen">
   <section class="login-panel" aria-labelledby="loginTitle">
@@ -157,7 +162,7 @@ const fmt=d=>d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"});
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 function btn(text,fn,on){const b=el("button",null,text);b.onclick=fn;if(on!=null)b.setAttribute("aria-pressed",on);return b}
-function items(){const out=[];for(const d of[1,2,3,4,6])for(const c of clients)for(const[k,list]of[["n",c.p],["t",c.t]])if(list.includes(d)){const key=c.id+"_"+d+"_"+k;out.push({key,c,d,k,s:marks[key]||0})}return out}
+function items(){const out=[];for(const d of[1,2,3,4,6])for(const c of clients)if(c.p.includes(d)){const key=c.id+"_"+d+"_n";out.push({key,c,d,k:"n",s:marks[key]||0})}return out}
 let queue=Promise.resolve();
 function write(fn){queue=queue.then(fn).catch(()=>{$("#note").textContent="Não consegui salvar. Recarregue a página e confira a última alteração."})}
 function setS(key,s){if(!ready)return;marks[key]=s;const w=iso(mon);
@@ -177,15 +182,41 @@ function card(it){const e=el("div","card"+(it.k=="t"?" t":"")),top=el("div","top
   document.body.append(g);move(ev);addEventListener("pointermove",move);addEventListener("pointerup",end);addEventListener("pointercancel",end)};
  return e}
 function render(){$("#week").textContent=fmt(date(1))+" a "+fmt(date(6));
- $("#tabs").replaceChildren(...["Quadro","Clientes","REFERÊNCIAS"].map(t=>{const b=btn(t,()=>{tab=t;render()},tab==t);b.classList.add("menu-tab");if(t==="REFERÊNCIAS")b.classList.add("refs-tab");return b;}));
+ $("#tabs").replaceChildren(...["Quadro","Clientes","REFERÊNCIAS","REELS TESTE"].map(t=>{const b=btn(t,()=>{tab=t;render()},tab==t);b.classList.add("menu-tab");if(t==="REFERÊNCIAS")b.classList.add("refs-tab");if(t==="REELS TESTE")b.classList.add("tests-tab");return b;}));
  const escuro=document.documentElement.dataset.modo=="escuro";const themeButton=btn(escuro?"☀️ Modo claro":"🌙 Modo escuro",()=>{const v=escuro?"claro":"escuro";document.documentElement.dataset.modo=v;ls.set("modo",v);render()});themeButton.classList.add("menu-tab","theme-tab");$("#tabs").append(themeButton);
  const m=$("#main");m.replaceChildren();if(!ready)return;const all=items();
  if(tab=="Quadro"){const days=el("div","row");for(const d of[1,2,3,4,5,6,0]){const left=all.filter(i=>d==5?i.d==6&&i.s<1:(!d||i.d==d)&&i.s<3).length;days.append(btn((d?DN[d]+" "+fmt(date(d)):"Semana toda")+(left?" ("+left+")":""),()=>{day=d;render()},day==d))}
   const b=el("div","board");ST.forEach((name,n)=>{const s=ORDEM[n];const col=el("section","col"),list=all.filter(i=>(!day||i.d==(day==5?6:day))&&i.s==s);col.dataset.s=s;col.style.setProperty("--k",["var(--c0)","#8b5fbf","var(--c1)","var(--c2)","var(--c3)"][n]);col.append(el("h2",null,name+" ("+list.length+")"),...list.map(card));b.append(col)});m.append(days);if(day==5)m.append(el("p",null,"Sexta: envie para aprovação os posts de sábado, "+fmt(date(6))+"."));m.append(b)}
  else if(tab=="Clientes"){for(const c of clients){const box=el("div","cli"),name=el("input");name.value=c.n;name.setAttribute("aria-label","Nome do cliente");name.onchange=()=>{c.n=name.value.trim()||c.n;saveC()};box.append(name);
-   for(const[f,label]of[["p","Reels normal"],["t","Reels teste"]]){const r=el("div","row");r.append(el("span",null,label));for(const d of[1,2,3,4,6])r.append(btn(DN[d],()=>{c[f]=c[f].includes(d)?c[f].filter(x=>x!=d):[...c[f],d].sort();saveC()},c[f].includes(d)));box.append(r)}
+   for(const[f,label]of[["p","Reels normal"],["t","Reels teste"]]){const r=el("div","row");r.append(el("span",null,label));for(const d of(f==="t"?[1,2,3,4,5,6,0]:[1,2,3,4,6]))r.append(btn(DN[d],()=>{c[f]=c[f].includes(d)?c[f].filter(x=>x!=d):[...c[f],d].sort((a,b)=>a-b);saveC()},c[f].includes(d)));box.append(r)}
    let sure=false;const del=btn("Remover cliente",()=>{if(!sure){sure=true;del.textContent="Toque de novo para remover";return}clients=clients.filter(x=>x!==c);saveC()});box.append(del);m.append(box)}
   m.append(btn("Adicionar cliente",()=>{clients=[...clients,mk("Novo cliente",[],[],"n"+Date.now())];saveC()}))}
+ else if(tab=="REELS TESTE"){
+  const scheduled=clients.filter(c=>Array.isArray(c.t)&&c.t.length);
+  const total=scheduled.reduce((sum,c)=>sum+c.t.length,0);
+  const sent=scheduled.reduce((sum,c)=>sum+c.t.filter(d=>marks["test_"+c.id+"_"+d]===true).length,0);
+  m.append(el("p","refs-intro","Checklist dos Reels de teste. Marque cada cliente somente depois de publicar o Reel teste. Os dias seguem a programação cadastrada em Clientes."));
+  m.append(el("p","refs-progress",sent+" de "+total+" Reels teste publicados nesta semana"));
+  const list=el("div","refs-list");
+  for(const d of [1,2,3,4,5,6,0]){
+   const todays=scheduled.filter(c=>c.t.includes(d));
+   const box=el("section","refs-client");
+   const heading=el("div","refs-client-name",DN[d]+" — "+fmt(date(d)));
+   box.append(heading);
+   if(!todays.length)box.append(el("p","refs-empty","Nenhum cliente programado para este dia."));
+   for(const c of todays){
+    const line=el("div","refs-day");
+    line.append(el("span",null,c.n));
+    const label=el("label","refs-check");
+    const check=el("input");check.type="checkbox";check.checked=marks["test_"+c.id+"_"+d]===true;
+    check.onchange=()=>setRef("test_"+c.id+"_"+d,check.checked);
+    label.append(el("span",null,"Publicado"),check);
+    line.append(label);box.append(line);
+   }
+   list.append(box);
+  }
+  m.append(list);
+ }
  else if(tab=="REFERÊNCIAS"){
   const intro=el("p","refs-intro","Marque quando as referências forem enviadas para cada cliente. O controle é separado para terça e quinta-feira e reinicia a cada semana.");
   const keys=clients.flatMap(c=>[2,4].map(d=>"ref_"+c.id+"_"+d));
