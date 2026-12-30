@@ -195,14 +195,13 @@ function render(){$("#week").textContent=fmt(date(1))+" a "+fmt(date(6));
   const scheduled=clients.filter(c=>Array.isArray(c.t)&&c.t.length);
   const total=scheduled.reduce((sum,c)=>sum+c.t.length,0);
   const sent=scheduled.reduce((sum,c)=>sum+c.t.filter(d=>marks["test_"+c.id+"_"+d]===true).length,0);
-  m.append(el("p","refs-intro","Checklist dos Reels de teste. Marque cada cliente somente depois de publicar o Reel teste. Os dias seguem a programação cadastrada em Clientes."));
+  m.append(el("p","refs-intro","Checklist dos Reels de teste. Marque cada cliente somente depois de publicar o Reel teste. Os dias e clientes seguem a programação cadastrada em Clientes."));
   m.append(el("p","refs-progress",sent+" de "+total+" Reels teste publicados nesta semana"));
   const list=el("div","refs-list");
   for(const d of [1,2,3,4,5,6,0]){
    const todays=scheduled.filter(c=>c.t.includes(d));
    const box=el("section","refs-client");
-   const heading=el("div","refs-client-name",DN[d]+" — "+fmt(date(d)));
-   box.append(heading);
+   box.append(el("div","refs-client-name",DN[d]+" — "+fmt(date(d===0?7:d))));
    if(!todays.length)box.append(el("p","refs-empty","Nenhum cliente programado para este dia."));
    for(const c of todays){
     const line=el("div","refs-day");
